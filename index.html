@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1-9 상담 신청</title>
+<style>
+@font-face{
+  font-family:'DungGeunMo';
+  src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/DungGeunMo.woff') format('woff');
+  font-display:swap;
+}
+:root{
+  --ink:#2b1b3d; --paper:#fff8e1; --sun:#ffd23f; --sun2:#ffb703; --orange:#fb8500;
+  --green:#3ddc84; --green2:#12a150; --green3:#0b6b35; --sky:#7fd8ff; --pink:#ff7aa8;
+  --gray:#cfc6b4; --gray2:#9a917f;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{
+  font-family:'DungGeunMo','Galmuri11','NeoDunggeunmo',ui-monospace,'Malgun Gothic',monospace;
+  color:var(--ink); min-height:100vh; font-size:16px; line-height:1.45;
+  background-color:var(--sun);
+  background-image:
+    linear-gradient(45deg,rgba(255,255,255,.28) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.28) 75%),
+    linear-gradient(45deg,rgba(255,255,255,.28) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.28) 75%);
+  background-size:24px 24px; background-position:0 0,12px 12px;
+  image-rendering:pixelated;
+}
+.wrap{max-width:520px;margin:0 auto;padding:14px 10px 40px}
+
+/* 도트 테두리 */
+.px{
+  background:var(--paper); border:4px solid var(--ink);
+  box-shadow:4px 4px 0 0 rgba(43,27,61,.35);
+}
+header.px{padding:14px 12px 12px;text-align:center;position:relative;background:#fff}
+h1{margin:6px 0 2px;font-size:28px;letter-spacing:1px;font-weight:normal}
+h1 span{color:var(--green2)}
+.sub{font-size:14px;color:#6b5a7a}
+.blink{animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.bob{animation:bob .9s steps(2) infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.mascot{width:72px;height:72px;display:block;margin:0 auto}
+
+.legend{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:12px 0 4px;font-size:13px}
+.legend i{display:inline-block;width:14px;height:14px;border:3px solid var(--ink);vertical-align:-3px;margin-right:4px}
+
+.week{margin-top:14px;padding:8px 6px 10px}
+.week h2{margin:0 0 8px;font-size:15px;font-weight:normal;text-align:center;background:var(--ink);color:var(--sun);padding:3px 0;letter-spacing:2px}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.day{min-width:0;text-align:center}
+.day .d{font-size:13px;padding:2px 0;border-bottom:3px dotted var(--ink);margin-bottom:5px;white-space:nowrap}
+.day .d b{font-weight:normal;font-size:15px;display:block}
+.day.off .d{color:var(--gray2);border-color:var(--gray)}
+.rest{font-size:12px;color:var(--gray2);padding:18px 0}
+
+button{font-family:inherit;color:inherit;cursor:pointer}
+.slot{
+  display:block;width:100%;margin:0 0 5px;padding:6px 0 5px;font-size:13px;line-height:1.2;
+  border:3px solid var(--ink);background:var(--green);
+  box-shadow:inset -3px -3px 0 var(--green2), inset 3px 3px 0 #a8ffcf;
+}
+.slot.lunch{background:var(--sky);box-shadow:inset -3px -3px 0 #3aa6d6, inset 3px 3px 0 #d6f4ff}
+.slot small{display:block;font-size:12px}
+.slot:active:not(:disabled){transform:translate(2px,2px)}
+.slot:disabled{
+  background:var(--gray);color:var(--gray2);box-shadow:inset -3px -3px 0 #b3aa98, inset 3px 3px 0 #e6dfd0;
+  cursor:not-allowed;border-color:var(--gray2);
+}
+
+.demo{background:var(--pink);color:#fff;border:3px solid var(--ink);font-size:13px;text-align:center;padding:4px;margin-bottom:10px}
+
+/* 창 */
+.veil{position:fixed;inset:0;background:rgba(43,27,61,.72);display:none;align-items:center;justify-content:center;padding:12px;z-index:10;overflow:auto}
+.veil.on{display:flex}
+.win{width:100%;max-width:360px;padding:0;background:var(--paper);margin:auto}
+.bar{background:var(--ink);color:var(--sun);padding:6px 10px;display:flex;justify-content:space-between;align-items:center;font-size:15px}
+.bar button{background:var(--pink);border:3px solid #fff;color:#fff;width:28px;height:28px;font-size:14px;padding:0}
+.body{padding:14px}
+.pick{background:#fff;border:3px dashed var(--ink);padding:8px;text-align:center;margin-bottom:12px;font-size:17px}
+.pick small{display:block;font-size:13px;color:#6b5a7a}
+label{display:block;font-size:14px;margin:10px 0 4px}
+input{
+  width:100%;font-family:inherit;font-size:20px;padding:8px;border:4px solid var(--ink);background:#fff;color:var(--ink);
+  border-radius:0;outline:none;
+}
+input:focus{background:#eafff2}
+.btn{
+  display:block;width:100%;margin-top:14px;padding:12px;font-size:19px;border:4px solid var(--ink);
+  background:var(--green);box-shadow:inset -4px -4px 0 var(--green2), inset 4px 4px 0 #a8ffcf;
+}
+.btn:active{transform:translate(2px,2px)}
+.btn:disabled{opacity:.5}
+.btn.ghost{background:#fff;box-shadow:inset -4px -4px 0 #ddd;font-size:15px;padding:8px;margin-top:8px}
+.err{min-height:20px;color:#d62246;font-size:14px;margin-top:8px;text-align:center}
+
+
+.done{text-align:center}
+.done h3{font-size:30px;margin:6px 0 10px;font-weight:normal;color:var(--green2);text-shadow:3px 3px 0 var(--ink);letter-spacing:2px}
+.ticket{background:#fff;border:4px solid var(--ink);padding:12px 8px;font-size:19px;line-height:1.6}
+.ticket .who{font-size:15px;color:#6b5a7a;border-top:3px dotted var(--ink);margin-top:8px;padding-top:6px}
+.cap{margin-top:12px;background:var(--ink);color:var(--sun);padding:9px 6px;font-size:17px}
+.stars{font-size:20px;letter-spacing:6px;color:var(--orange)}
+
+.loading{text-align:center;padding:30px 0;font-size:16px}
+@media (max-width:360px){ .slot{font-size:12px} .day .d{font-size:12px} h1{font-size:24px} }
+@media (prefers-reduced-motion:reduce){ .blink,.bob{animation-duration:2s} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="demo" class="demo" style="display:none">미리보기 모드 — 실제로 저장되지 않아요 (비밀번호는 아무 숫자 6자리)</div>
+
+  <header class="px">
+    <svg class="mascot bob" viewBox="0 0 18 18" shape-rendering="crispEdges" aria-hidden="true">
+      <rect x="4" y="12" width="10" height="3" fill="#2b1b3d"/><rect x="3" y="13" width="12" height="2" fill="#2b1b3d"/>
+      <rect x="5" y="4" width="8" height="1" fill="#2b1b3d"/><rect x="4" y="5" width="10" height="1" fill="#2b1b3d"/>
+      <rect x="3" y="6" width="12" height="6" fill="#2b1b3d"/>
+      <rect x="5" y="5" width="8" height="1" fill="#3ddc84"/><rect x="4" y="6" width="10" height="5" fill="#3ddc84"/>
+      <rect x="5" y="11" width="8" height="1" fill="#12a150"/><rect x="12" y="7" width="2" height="4" fill="#12a150"/>
+      <rect x="5" y="6" width="3" height="1" fill="#c9ffe0"/><rect x="5" y="7" width="1" height="1" fill="#c9ffe0"/>
+      <rect x="6" y="8" width="1" height="2" fill="#2b1b3d"/><rect x="11" y="8" width="1" height="2" fill="#2b1b3d"/>
+      <rect x="8" y="10" width="2" height="1" fill="#2b1b3d"/>
+      <rect x="4" y="10" width="1" height="1" fill="#ff7aa8"/><rect x="13" y="10" width="1" height="1" fill="#ff7aa8"/>
+    </svg>
+    <h1>1-9 <span>상담</span> 신청</h1>
+    <div class="sub">12월 15일 ~ 12월 30일</div>
+    <div class="sub blink" style="margin-top:6px;color:var(--orange)">▼ 원하는 시간을 눌러요 ▼</div>
+  </header>
+
+  <div class="legend">
+    <span><i style="background:var(--sky)"></i>점심 12:20~13:10</span>
+    <span><i style="background:var(--green)"></i>방과 후</span>
+    <span><i style="background:var(--gray);border-color:var(--gray2)"></i>마감</span>
+  </div>
+
+  <div id="board"><div class="loading px">불러오는 중<span class="blink">...</span></div></div>
+</div>
+
+<!-- 1) 학번·이름 -->
+<div class="veil" id="v1"><div class="win px">
+  <div class="bar"><span>STAGE 1 · 누구인가요?</span><button onclick="closeAll()" aria-label="닫기">X</button></div>
+  <div class="body">
+    <div class="pick" id="pick1"></div>
+    <label for="hak">학번 (다섯 자리)</label>
+    <input id="hak" inputmode="numeric" maxlength="5" placeholder="109__" autocomplete="off">
+    <label for="nam">이름</label>
+    <input id="nam" maxlength="12" autocomplete="off">
+    <div class="err" id="e1"></div>
+    <button class="btn" onclick="toPw()">다음 ▶</button>
+  </div>
+</div></div>
+
+<!-- 2) 비밀번호 -->
+<div class="veil" id="v2"><div class="win px">
+  <div class="bar"><span>STAGE 2 · 비밀번호</span><button onclick="closeAll()" aria-label="닫기">X</button></div>
+  <div class="body">
+    <div class="pick" id="pick2"></div>
+    <label for="pwd">비밀번호 입력 (생일 6자리)</label>
+    <input id="pwd" type="password" inputmode="numeric" maxlength="6" autocomplete="off">
+    <div class="err" id="e2"></div>
+    <button class="btn" id="go" onclick="submit()">신청하기 ★</button>
+    <button class="btn ghost" onclick="back()">◀ 학번·이름 고치기</button>
+  </div>
+</div></div>
+
+<!-- 3) 완료 -->
+<div class="veil" id="v3"><div class="win px">
+  <div class="bar"><span>STAGE CLEAR!</span><span>★★★</span></div>
+  <div class="body done">
+    <div class="stars">★ ☆ ★</div>
+    <h3>신청 완료!</h3>
+    <div class="ticket" id="ticket"></div>
+    <div class="cap">📸 안 까먹으려면 캡쳐하기</div>
+    <button class="btn ghost" onclick="closeAll()">닫기</button>
+  </div>
+</div></div>
+
+<script>
+var GAS = (typeof google !== 'undefined' && google.script && google.script.run);
+var slots = [], cur = null, pw = '', busy = false;
+
+/* ── 서버 부르기 (미리보기에서는 가짜 서버) ── */
+function call(fn, args){
+  return new Promise(function(res, rej){
+    if (GAS) {
+      var r = google.script.run.withSuccessHandler(res).withFailureHandler(rej);
+      r[fn].apply(r, args || []);
+    } else {
+      setTimeout(function(){ res(mock[fn].apply(null, args || [])); }, 250);
+    }
+  });
+}
+var mockTaken = {'2026-12-15|L':1, '2026-12-16|A1':1, '2026-12-22|L':1};
+var mock = {
+  getState: function(){
+    var days = [['2026-12-15','15:00'],['2026-12-16','16:00'],['2026-12-17','16:00'],['2026-12-18','15:00'],
+      ['2026-12-21','13:50'],['2026-12-22','13:50'],['2026-12-23','14:30'],['2026-12-24','14:30'],
+      ['2026-12-28','13:50'],['2026-12-29','13:50'],['2026-12-30','14:30']];
+    var yo = '일월화수목금토', out = [];
+    days.forEach(function(d){
+      var p = d[0].split('-'), y = yo[new Date(+p[0], p[1]-1, +p[2]).getDay()];
+      out.push({id:d[0]+'|L', date:d[0], yoil:y, kind:'점심', start:'12:20', end:'13:10', taken:!!mockTaken[d[0]+'|L'], past:false});
+      out.push({id:d[0]+'|A1', date:d[0], yoil:y, kind:'방과 후', start:d[1], end:'', taken:!!mockTaken[d[0]+'|A1'], past:false});
+    });
+    return {slots: out};
+  },
+  book: function(id, hak, nam, p){
+    if (mockTaken[id]) return {ok:false, taken:true, msg:'앗! 방금 다른 친구가 먼저 신청했어요.'};
+    mockTaken[id] = 1;
+    var s = slots.filter(function(x){return x.id===id})[0];
+    return {ok:true, date:s.date, yoil:s.yoil, kind:s.kind, start:s.start, end:s.end, hakbun:hak, name:nam};
+  }
+};
+
+/* ── 시간표 그리기 ── */
+function md(date){ var p = date.split('-'); return (+p[1]) + '/' + (+p[2]); }
+function when(s){
+  return (+s.date.split('-')[1]) + '월 ' + (+s.date.split('-')[2]) + '일 (' + s.yoil + ')';
+}
+function timeText(s){ return s.kind === '점심' ? '점심 ' + s.start + '~' + s.end : '방과 후 ' + s.start + '~'; }
+function esc(t){ return String(t).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+
+function draw(){
+  var byDate = {};
+  slots.forEach(function(s){ (byDate[s.date] = byDate[s.date] || []).push(s); });
+  var dates = Object.keys(byDate).sort();
+  if (!dates.length) return;
+  function D(str){ var p = str.split('-'); return new Date(+p[0], p[1]-1, +p[2]); }
+  function key(d){ return d.getFullYear() + '-' + ('0'+(d.getMonth()+1)).slice(-2) + '-' + ('0'+d.getDate()).slice(-2); }
+  var mon = D(dates[0]); mon.setDate(mon.getDate() - (mon.getDay() + 6) % 7);
+  var last = D(dates[dates.length-1]);
+  var html = '', yo = ['월','화','수','목','금'], n = 1;
+  while (mon <= last) {
+    html += '<section class="week px"><h2>WEEK ' + (n++) + '</h2><div class="grid">';
+    for (var i = 0; i < 5; i++) {
+      var d = new Date(mon); d.setDate(mon.getDate() + i);
+      var k = key(d), list = byDate[k];
+      html += '<div class="day' + (list ? '' : ' off') + '"><div class="d">' + yo[i] + ' <b>' + md(k) + '</b></div>';
+      if (!list) {
+        html += '<div class="rest">' + (k === '2026-12-25' ? '🎄<br>성탄절' : '-') + '</div>';
+      } else {
+        list.forEach(function(s){
+          var off = s.taken || s.past;
+          html += '<button class="slot' + (s.kind === '점심' ? ' lunch' : '') + '"' + (off ? ' disabled' : '') +
+            ' onclick="choose(\'' + s.id + '\')">' +
+            (off ? (s.taken ? '마감' : '지남') : (s.kind === '점심' ? '점심' : '방과후')) +
+            '<small>' + s.start + '</small></button>';
+        });
+      }
+      html += '</div>';
+    }
+    html += '</div></section>';
+    mon.setDate(mon.getDate() + 7);
+  }
+  document.getElementById('board').innerHTML = html;
+}
+
+function load(){
+  return call('getState').then(function(st){ slots = st.slots; draw(); })
+    .catch(function(){
+      if (!slots.length) document.getElementById('board').innerHTML =
+        '<div class="loading px">불러오지 못했어요.<br>새로 고침 해 주세요.</div>';
+    });
+}
+
+/* ── 신청 흐름 ── */
+function show(id){
+  ['v1','v2','v3'].forEach(function(v){ document.getElementById(v).classList.toggle('on', v === id); });
+}
+function closeAll(){ if (busy) return; show(null); cur = null; pw = ''; document.getElementById('pwd').value = ''; }
+function pickHtml(){ return when(cur) + '<small>' + timeText(cur) + '</small>'; }
+
+function choose(id){
+  cur = slots.filter(function(s){ return s.id === id; })[0];
+  if (!cur || cur.taken || cur.past) return;
+  document.getElementById('pick1').innerHTML = pickHtml();
+  document.getElementById('e1').textContent = '';
+  show('v1');
+}
+function toPw(){
+  var hak = document.getElementById('hak').value.trim(), nam = document.getElementById('nam').value.trim();
+  var e = document.getElementById('e1');
+  if (!/^\d{5}$/.test(hak)) { e.textContent = '학번 다섯 자리를 적어 주세요. (예: 10901)'; return; }
+  if (!nam) { e.textContent = '이름을 적어 주세요.'; return; }
+  document.getElementById('pwd').value = '';
+  document.getElementById('pick2').innerHTML = pickHtml() + '<small>' + esc(hak) + ' ' + esc(nam) + '</small>';
+  document.getElementById('e2').textContent = '';
+  show('v2');
+  document.getElementById('pwd').focus();
+}
+function back(){ if (!busy) show('v1'); }
+function submit(){
+  if (busy) return;
+  var e = document.getElementById('e2'), go = document.getElementById('go');
+  pw = document.getElementById('pwd').value.trim();
+  if (!/^\d{6}$/.test(pw)) { e.textContent = '비밀번호 숫자 6자리를 적어 주세요.'; return; }
+  var hak = document.getElementById('hak').value.trim(), nam = document.getElementById('nam').value.trim();
+  busy = true; go.disabled = true; go.textContent = '보내는 중...';
+  call('book', [cur.id, hak, nam, pw]).then(function(r){
+    busy = false; go.disabled = false; go.textContent = '신청하기 ★';
+    if (r && r.ok) {
+      document.getElementById('ticket').innerHTML =
+        when(r) + '<br>' + timeText(r) + '<div class="who">' + esc(r.hakbun) + ' ' + esc(r.name) + '</div>';
+      pw = ''; document.getElementById('pwd').value = ''; document.getElementById('hak').value = ''; document.getElementById('nam').value = '';
+      show('v3'); load();
+    } else {
+      pw = ''; document.getElementById('pwd').value = '';
+      e.textContent = (r && r.msg) || '신청하지 못했어요. 다시 해 주세요.';
+      if (r && r.taken) { load(); }
+    }
+  }).catch(function(){
+    busy = false; go.disabled = false; go.textContent = '신청하기 ★';
+    e.textContent = '연결이 끊겼어요. 다시 눌러 주세요.';
+  });
+}
+
+if (!GAS) document.getElementById('demo').style.display = 'block';
+load();
+setInterval(function(){ if (!document.querySelector('.veil.on')) load(); }, 20000);
+</script>
+</body>
+</html>
